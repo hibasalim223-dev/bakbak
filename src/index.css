@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-editorial-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-coral: #F15E48;
+  --color-coral-dark: #D94B36;
+  --color-pink: #FFA4D3;
+  --color-pink-soft: #FFE0EF;
+  --color-peach: #FFE2DD;
+  --color-cream: #FFF5F0;
+  --color-lime: #9CFF57;
+  --color-lime-dark: #86EA40;
+  --color-ink: #1E110E;
+  --color-muted: #5E4742;
+  --color-line: #1E110E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-pink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-editorial-serif {
+    font-family: var(--font-editorial-serif);
+  }
+
+  body {
+    overscroll-behavior-y: none;
+    background-color: #FFA4D3;
+    color: #1E110E;
+    overflow-x: hidden;
+  }
+}
+
+/* Bold editorial poster cards with crisp espresso ink borders & offset shadow */
+.sticker-card {
+  border: 2px solid #1E110E;
+  box-shadow: 4px 4px 0px #1E110E;
+}
+
+.sticker-card-sm {
+  border: 2px solid #1E110E;
+  box-shadow: 3px 3px 0px #1E110E;
+}
+
+/* Crisp playful button with tactile press offset */
+.sticker-btn {
+  border: 2px solid #1E110E;
+  box-shadow: 2px 2px 0px #1E110E;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.14s ease;
+}
+
+.sticker-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1E110E;
+}
+
+.sticker-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #1E110E;
+}
+
+/* Signature electric lime pill accent from reference */
+.lime-pill {
+  background-color: #9CFF57;
+  color: #1E110E;
+  border: 2px solid #1E110E;
+  border-radius: 9999px;
+  box-shadow: 2px 2px 0px #1E110E;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.14s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.14s ease;
+}
+
+.lime-pill:hover:not(:disabled) {
+  background-color: #86EA40;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1E110E;
+}
+
+.lime-pill:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #1E110E;
+}
+
+/* Outlined display typography for coral ticker strip */
+.text-outline-espresso {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #1E110E;
+}
+
+@media (min-width: 640px) {
+  .text-outline-espresso {
+    -webkit-text-stroke: 2px #1E110E;
+  }
+}
+
+/* Continuous bold editorial marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-scroll-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll-reverse 32s linear infinite;
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes subtle-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: subtle-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .marquee-track,
+  .marquee-track-reverse {
+    animation: none;
+  }
+  .sticker-btn:hover:not(:disabled),
+  .sticker-btn:active:not(:disabled),
+  .lime-pill:hover:not(:disabled),
+  .lime-pill:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #FFE0EF;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E110E55;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1E110E88;
+}

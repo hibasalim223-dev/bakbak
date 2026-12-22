@@ -1,0 +1,266 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isVerifiedOwner(userId) { return isVerified() && request.auth.uid == userId; }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidDateKey(key) {
+      return key is string && key.size() == 10 && key.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+    function isOptionalBoundedString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+    function isValidScore(val) {
+      return val is number && val >= 0 && val <= 100;
+    }
+    function isOptionalScore(data, field) {
+      return !(field in data) || isValidScore(data[field]);
+    }
+    function isValidNonNegativeNum(val, maxVal) {
+      return val is number && val >= 0 && val <= maxVal;
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'dailyGoalMinutes', 'currentStreak', 'bestStreak', 'totalSpeakingMinutes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'careerInterests', 'targetRoles',
+          'learningGoals', 'preferredVoice', 'preferredLanguage',
+          'dailyGoalMinutes', 'currentStreak', 'bestStreak', 'totalSpeakingMinutes',
+          'lastActiveDate', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && isOptionalBoundedString(data, 'displayName', 120)
+        && isOptionalBoundedString(data, 'email', 200)
+        && isOptionalBoundedString(data, 'careerInterests', 500)
+        && isOptionalBoundedString(data, 'targetRoles', 500)
+        && isOptionalBoundedString(data, 'learningGoals', 800)
+        && isOptionalBoundedString(data, 'preferredVoice', 80)
+        && isOptionalBoundedString(data, 'preferredLanguage', 40)
+        && isOptionalBoundedString(data, 'lastActiveDate', 20)
+        && isValidNonNegativeNum(data.dailyGoalMinutes, 240)
+        && isValidNonNegativeNum(data.currentStreak, 10000)
+        && isValidNonNegativeNum(data.bestStreak, 10000)
+        && isValidNonNegativeNum(data.totalSpeakingMinutes, 1000000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserDocument(data, userId) {
+      return data.keys().hasAll(['ownerId', 'docType', 'title', 'analysis', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'docType', 'title', 'fileName', 'companyInfo',
+          'rawTextPreview', 'analysis', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.docType in ['resume', 'jd', 'comparison']
+        && isBoundedString(data.title, 1, 200)
+        && isOptionalBoundedString(data, 'fileName', 200)
+        && isOptionalBoundedString(data, 'companyInfo', 2000)
+        && isOptionalBoundedString(data, 'rawTextPreview', 6000)
+        && data.analysis is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data, userId) {
+      return data.keys().hasAll(['ownerId', 'mode', 'title', 'durationSeconds', 'englishScore', 'dateKey', 'createdAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'mode', 'category', 'title', 'durationSeconds', 'wordCount',
+          'englishScore', 'interviewScore', 'grammarScore', 'vocabularyScore',
+          'fluencyScore', 'clarityScore', 'fillerCount', 'transcript',
+          'toolsExecuted', 'evaluation', 'dateKey', 'createdAt'
+        ])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.mode in ['interview', 'english', 'challenge', 'free']
+        && isOptionalBoundedString(data, 'category', 100)
+        && isBoundedString(data.title, 1, 200)
+        && isValidNonNegativeNum(data.durationSeconds, 14400)
+        && (!('wordCount' in data) || isValidNonNegativeNum(data.wordCount, 50000))
+        && isValidScore(data.englishScore)
+        && isOptionalScore(data, 'interviewScore')
+        && isOptionalScore(data, 'grammarScore')
+        && isOptionalScore(data, 'vocabularyScore')
+        && isOptionalScore(data, 'fluencyScore')
+        && isOptionalScore(data, 'clarityScore')
+        && (!('fillerCount' in data) || isValidNonNegativeNum(data.fillerCount, 10000))
+        && (!('transcript' in data) || (data.transcript is list && data.transcript.size() <= 160 && (data.transcript.size() == 0 || data.transcript[0] is map)))
+        && (!('toolsExecuted' in data) || (data.toolsExecuted is list && data.toolsExecuted.size() <= 40 && (data.toolsExecuted.size() == 0 || data.toolsExecuted[0] is map)))
+        && (!('evaluation' in data) || data.evaluation is map)
+        && isValidDateKey(data.dateKey)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDailyActivity(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'dateKey', 'minutesCompleted', 'sessionCount', 'goalReached', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'minutesCompleted', 'sessionCount', 'goalReached', 'updatedAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.dateKey == dateKey
+        && isValidDateKey(data.dateKey)
+        && isValidNonNegativeNum(data.minutesCompleted, 1440)
+        && isValidNonNegativeNum(data.sessionCount, 500)
+        && data.goalReached is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMistakeRecord(data, userId) {
+      return data.keys().hasAll(['ownerId', 'category', 'pattern', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'category', 'pattern', 'correction', 'count', 'lastSeenDate', 'updatedAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isBoundedString(data.category, 1, 80)
+        && isBoundedString(data.pattern, 1, 300)
+        && isOptionalBoundedString(data, 'correction', 400)
+        && isValidNonNegativeNum(data.count, 100000)
+        && isOptionalBoundedString(data, 'lastSeenDate', 20)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedPlan(data, userId) {
+      return data.keys().hasAll(['ownerId', 'planType', 'title', 'content', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'planType', 'title', 'content', 'createdAt'])
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.planType in ['interview_plan', 'daily_plan', 'weekly_report']
+        && isBoundedString(data.title, 1, 200)
+        && data.content is map
+        && data.createdAt is timestamp;
+    }
+
+    // Owner-isolated user root
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'careerInterests', 'targetRoles',
+          'learningGoals', 'preferredVoice', 'preferredLanguage',
+          'dailyGoalMinutes', 'currentStreak', 'bestStreak',
+          'totalSpeakingMinutes', 'lastActiveDate', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Analyzed Resumes, Job Descriptions & Comparisons
+      match /documents/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidUserDocument(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidUserDocument(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'fileName', 'companyInfo', 'rawTextPreview', 'analysis', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(docId);
+      }
+
+      // Completed Practice & Interview Sessions
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(sessionId)
+          && isValidPracticeSession(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(sessionId);
+      }
+
+      // Daily Activity & 30-Minute Streak Tracking
+      match /dailyActivity/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isValidDailyActivity(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isValidDailyActivity(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'minutesCompleted', 'sessionCount', 'goalReached', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidDateKey(dateKey);
+      }
+
+      // Repeated English Mistakes Tracker
+      match /mistakes/{mistakeId} {
+        allow get: if isValidId(userId) && isValidId(mistakeId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(mistakeId)
+          && isValidMistakeRecord(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(mistakeId)
+          && isValidMistakeRecord(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'category', 'pattern', 'correction', 'count', 'lastSeenDate', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(mistakeId);
+      }
+
+      // Saved Interview Plans, Daily Practice Plans & Weekly Reports
+      match /plans/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(planId)
+          && isValidSavedPlan(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(planId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SPEAKUP AI",
+  "description": "Speak Better. Think Better. Get Placement Ready. A real-time voice-first agentic AI placement interviewer and English communication coach.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

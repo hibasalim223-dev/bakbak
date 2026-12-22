@@ -1,0 +1,68 @@
+import type { CommunicationChallenge } from '../types';
+
+export const DAILY_CHALLENGES: CommunicationChallenge[] = [
+  {
+    id: 'ch_60s_opinion',
+    title: '60-Second Executive Take',
+    type: 'Speak for 60 seconds',
+    durationSec: 60,
+    prompt: 'Should companies mandate full-time return to office in 2027, or stay hybrid? Take a clear side, give two sharp reasons, address one counterargument, and conclude crisply in 60 seconds.',
+    criteria: ['Clarity of thesis', 'Logical structure', 'Counterargument handling', 'Vocabulary precision', 'Concise finish'],
+  },
+  {
+    id: 'ch_concept_simple',
+    title: 'Explain a Business Concept',
+    type: 'Clarity drill',
+    durationSec: 90,
+    prompt: 'Explain "Unit Economics" (specifically CAC and LTV) to a smart college freshman who has never taken a business class. Use one concrete real-world example.',
+    criteria: ['Zero unexplained jargon', 'Concrete analogy', 'Logical flow', 'Natural spoken pace'],
+  },
+  {
+    id: 'ch_product_pitch',
+    title: 'Pitch a Product',
+    type: 'Product pitch',
+    durationSec: 90,
+    prompt: 'Pitch a digital product or service that helps university students manage placement preparation stress. State the problem, solution, target buyer, and why it wins.',
+    criteria: ['Hook strength', 'Problem clarity', 'Business viability', 'Persuasive phrasing'],
+  },
+  {
+    id: 'ch_elevator_pitch',
+    title: 'Elevator Pitch',
+    type: 'Career readiness',
+    durationSec: 60,
+    prompt: 'You step into an elevator with the VP of Hiring at your dream company. Introduce yourself, highlight one measurable achievement, and state why you fit the role in 45–60 seconds.',
+    criteria: ['Confidence without arrogance', 'Quantified proof', 'Relevance to role', 'Tight pacing'],
+  },
+  {
+    id: 'ch_defend_opinion',
+    title: 'Defend a Controversial Stance',
+    type: 'Debate & reasoning',
+    durationSec: 120,
+    prompt: 'Defend this statement: "Generalists outperform specialists in early-career leadership roles." Use structured reasoning and stay composed under follow-up pushback.',
+    criteria: ['Evidence-backed reasoning', 'Rebuttal readiness', 'Sentence control', 'Professional tone'],
+  },
+  {
+    id: 'ch_group_discussion',
+    title: 'Simulated Group Discussion',
+    type: 'Group discussion',
+    durationSec: 180,
+    prompt: 'Topic: "Is AI automating entry-level analyst jobs faster than universities can adapt?" Open the discussion with a balanced framework, propose a solution, and build on points constructively.',
+    criteria: ['Inclusive framing', 'Analytical depth', 'Synthesizing ideas', 'Executive presence'],
+  },
+  {
+    id: 'ch_verbal_case',
+    title: 'Verbal Business Case',
+    type: 'Case solving',
+    durationSec: 180,
+    prompt: 'A profitable coffee chain noticed a 15% drop in morning repeat orders over the past two months. Walk through your structured diagnostic framework aloud before recommending actions.',
+    criteria: ['Hypothesis-driven approach', 'MECE breakdown', 'Commercial instinct', 'Actionable next steps'],
+  },
+  {
+    id: 'ch_complex_problem',
+    title: 'Explain a Complex Failure',
+    type: 'Storytelling drill',
+    durationSec: 90,
+    prompt: 'Describe a project or team decision that went wrong. Own your mistake directly without blaming others, explain what changed afterward, and quantify the lesson.',
+    criteria: ['Accountability', 'STAR structure', 'Emotional maturity', 'Clear takeaway'],
+  },
+];

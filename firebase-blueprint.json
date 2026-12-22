@@ -1,0 +1,138 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, coaching preferences, target roles, and cumulative streak metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "careerInterests": { "type": "string", "maxLength": 500 },
+        "targetRoles": { "type": "string", "maxLength": 500 },
+        "learningGoals": { "type": "string", "maxLength": 800 },
+        "preferredVoice": { "type": "string", "maxLength": 80 },
+        "preferredLanguage": { "type": "string", "maxLength": 40 },
+        "dailyGoalMinutes": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "totalSpeakingMinutes": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dailyGoalMinutes", "currentStreak", "bestStreak", "totalSpeakingMinutes", "createdAt", "updatedAt"]
+    },
+    "UserDocument": {
+      "title": "UserDocument",
+      "description": "Analyzed resume or job description metadata and extracted summary (no raw binary blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "docType": { "type": "string", "enum": ["resume", "jd", "comparison"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "companyInfo": { "type": "string", "maxLength": 2000 },
+        "rawTextPreview": { "type": "string", "maxLength": 6000 },
+        "analysis": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "docType", "title", "analysis", "createdAt", "updatedAt"]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Completed real-time voice or text coaching session with transcript summary and separate English and Interview evaluations.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["interview", "english", "challenge", "free"] },
+        "category": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "durationSeconds": { "type": "number" },
+        "wordCount": { "type": "number" },
+        "englishScore": { "type": "number" },
+        "interviewScore": { "type": "number" },
+        "grammarScore": { "type": "number" },
+        "vocabularyScore": { "type": "number" },
+        "fluencyScore": { "type": "number" },
+        "clarityScore": { "type": "number" },
+        "fillerCount": { "type": "number" },
+        "transcript": { "type": "array" },
+        "toolsExecuted": { "type": "array" },
+        "evaluation": { "type": "object" },
+        "dateKey": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mode", "title", "durationSeconds", "englishScore", "dateKey", "createdAt"]
+    },
+    "DailyActivity": {
+      "title": "DailyActivity",
+      "description": "Daily speaking practice progress toward the 30-minute target.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "minutesCompleted": { "type": "number" },
+        "sessionCount": { "type": "number" },
+        "goalReached": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "minutesCompleted", "sessionCount", "goalReached", "updatedAt"]
+    },
+    "MistakeRecord": {
+      "title": "MistakeRecord",
+      "description": "Recurring English communication mistake tracked across sessions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 80 },
+        "pattern": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "correction": { "type": "string", "maxLength": 400 },
+        "count": { "type": "number" },
+        "lastSeenDate": { "type": "string", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "pattern", "count", "updatedAt"]
+    },
+    "SavedPlan": {
+      "title": "SavedPlan",
+      "description": "Generated interview plan, daily 30-minute routine, or weekly performance report.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planType": { "type": "string", "enum": ["interview_plan", "daily_plan", "weekly_report"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "planType", "title", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only private profile, coaching preferences, and streak totals."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/UserDocument" },
+      "description": "Owner-only analyzed resumes, job descriptions, and comparison reports."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "Owner-only completed coaching and interview sessions with evaluations."
+    },
+    "/users/{userId}/dailyActivity/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyActivity" },
+      "description": "Owner-only daily speaking practice minutes and 30-minute goal status."
+    },
+    "/users/{userId}/mistakes/{mistakeId}": {
+      "schema": { "$ref": "#/entities/MistakeRecord" },
+      "description": "Owner-only tracked recurring English mistakes."
+    },
+    "/users/{userId}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/SavedPlan" },
+      "description": "Owner-only generated interview plans, daily plans, and weekly reports."
+    }
+  }
+}
